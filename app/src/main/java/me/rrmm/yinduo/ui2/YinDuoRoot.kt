@@ -206,7 +206,15 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
             val side = layout.sideFold
             // 左右半折叠：胶囊只放右半屏（听歌页那半）
             val dockArea = if (side) layout.lyrics else Area(0f, 0f, w, h)
-            PondHost(controller, Modifier.offset(layout.pond.left.dp, layout.pond.top.dp).size(layout.pond.width.dp, layout.pond.height.dp))
+            BaoziHome(ui, onToggle = vm.player::toggle, onNext = { vm.player.next() },
+                onPrev = { vm.player.previous(strict = true) },
+                onLike = { vm.player.toggleLike(likePlatforms) },
+                onComments = { if (ui.current != null) { SongMenuCenter.queueOpen = false; SongMenuCenter.commentsOpen = true; expanded = true } },
+                onDownload = { ui.current?.let { SongMenuCenter.download(it) } },
+                onSeek = { vm.player.seekTo(it) },
+                onCycleMode = { val m = me.rrmm.yinduo.player.PlayMode.entries; vm.player.setPlayMode(m[(m.indexOf(ui.playMode) + 1) % m.size]) },
+                onOpenTab = { tab = it.ordinal; expanded = true },
+                onQueue = { SongMenuCenter.commentsOpen = false; SongMenuCenter.queueOpen = true; expanded = true })
             val lay = remember(layout, top, candybar) { DockLayout(dockArea.width, h, top, 0f, candybar, if (layout.horizontalFold) layout.pond.height else h) }
             val target = if (albumOpen && !expanded) (lay.collapsedH + ALBUM_CARD_H - drag).coerceIn(lay.collapsedH - 10, lay.maxReachH)
                 else lay.height(expanded, drag)
@@ -230,9 +238,9 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
 
             // iOS 层级：鱼池 → 落字 → 歌词盖板 → 水底封面（GL 里）→ 胶囊
             val lyricsOn = LiveSettings.place != LyricPlace.OFF
-            if (awake && layout.horizontalFold) ListenStage(vm.player, ui, w, layout.lyrics.height, expanded, ListenGeo.Pose.FOLD, showLyrics = false, flow = flow, onSplash = {
+            if (false && awake && layout.horizontalFold) ListenStage(vm.player, ui, w, layout.lyrics.height, expanded, ListenGeo.Pose.FOLD, showLyrics = false, flow = flow, onSplash = {
                 controller.post { val r = controller.cover.rect; controller.scene.touch(r.centerX(), r.centerY(), 1.4f) } })
-            if (awake && !side && (layout.fold || !listenMode)) LyricStage(controller, ui, w, h, max(24f, top), lay.screenRadius, expanded, lay.bottom - lay.collapsedH, layout, flow)
+            if (false && awake && !side && (layout.fold || !listenMode)) LyricStage(controller, ui, w, h, max(24f, top), lay.screenRadius, expanded, lay.bottom - lay.collapsedH, layout, flow)
             // 胶囊 / 月亮的液态玻璃是鱼池那层画的，听歌页盖住鱼池后这里垫一块深色毛玻璃底
             val dockBase: @Composable () -> Unit = {
                 val dr = minOf(lay.cornerR, height / 2)
@@ -245,20 +253,20 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
                 if (moonOn) lay.moon(dock.top).let { m -> Box(Modifier.offset(m.left.dp, m.top.dp).size(m.width().dp, m.height().dp)
                     .background(Color(0xFF1C1C1E).copy(alpha = 0.78f), androidx.compose.foundation.shape.CircleShape)) }
             }
-            if (awake && side) {
+            if (false && awake && side) {
                 LaunchedEffect(Unit) { controller.post { controller.cover.wantShown = false; controller.cover.captionShown = false } }
                 Box(Modifier.offset(dockArea.left.dp).size(dockArea.width.dp, h.dp)) {
                     ListenStage(vm.player, ui, dockArea.width, h, expanded, ListenGeo.Pose.STAGE, showLyrics = lyricsOn)
                     dockBase()
                 }
             }
-            androidx.compose.animation.AnimatedVisibility(listen && !layout.fold, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500)),
+            androidx.compose.animation.AnimatedVisibility(false && listen && !layout.fold, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500)),
                 exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(500))) {
                 ListenStage(vm.player, ui, w, h, expanded, if (candybar) ListenGeo.Pose.MIRROR else ListenGeo.Pose.STAGE)
                 dockBase()
             }
 
-            if (shelfUp) PondShelf(vm.player, ui, w, h, dock.top, onSplash = {
+            if (false && shelfUp) PondShelf(vm.player, ui, w, h, dock.top, onSplash = {
                 controller.post { val r = controller.cover.rect; controller.scene.touch(r.centerX(), r.centerY(), 1.4f) } }) { shelfUp = false }
 
             // 液态玻璃交给 GL 水面 pass：胶囊（右下抠滚轮孔）→ 滚筒（透明款）→ 月亮
@@ -300,7 +308,7 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
             // 触控区 120×22 全在胶囊外，往上拖够距离才拉开面板（跟胶囊身上同一套）
             val gripA by androidx.compose.animation.core.animateFloatAsState(if (gripVisible) 1f else 0f,
                 androidx.compose.animation.core.tween(if (gripVisible) 200 else 600), label = "grip")
-            if (awake && !expanded && todayP == 0f) {
+            if (false && awake && !expanded && todayP == 0f) {
                 val gripW = if (lay.wide) dock.width() else 120f
                 Box(Modifier.zIndex(5f).offset((dock.centerX() - gripW / 2).dp, (dock.top - 22f).dp).size(gripW.dp, 22.dp)
                     .tourTarget(TourStop.GRIP)
@@ -349,7 +357,7 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
                 },
                 onStretch = stretch,
                 onStretchEnd = stretchEnd,
-                dockW = dock.width(), hidden = todayP,
+                dockW = dock.width(), hidden = if (expanded || albumOpen) todayP else 1f,
             ) { _ ->
                 val covered = SongMenuCenter.commentsOpen || SongMenuCenter.queueOpen
                 Box(Modifier.fillMaxSize()) {
@@ -372,7 +380,7 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
                 }
             }
             }
-            if (pagerShown) TodayPager(lay, cards, vm.player, ui, todayAnim, stripA, gripA) { tab = PanelTab.MINE.ordinal; expanded = true }
+            if (false && pagerShown) TodayPager(lay, cards, vm.player, ui, todayAnim, stripA, gripA) { tab = PanelTab.MINE.ordinal; expanded = true }
             SongMenuOverlay(vm, agg, ui, lay.fullW, lay.inset + lay.liftUp + lay.collapsedH + 10f)
             if (moonOn) SleepMoon(lay.moon(dock.top)) { albumOpen = false; sleep.enter() }
             }

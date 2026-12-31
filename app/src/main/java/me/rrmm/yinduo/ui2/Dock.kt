@@ -186,9 +186,7 @@ fun MusicDockBar(
                 .requiredSize(dockW.dp, height.dp)
                 // 左边卡片条拉开时盖住这边：淡掉、不接触摸
                 .alpha(1f - hidden)
-                .then(if (hidden > 0f) Modifier.pointerInput(Unit) {
-                    awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() } }
-                } else Modifier)
+
                 .clip(shape)
         ) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {

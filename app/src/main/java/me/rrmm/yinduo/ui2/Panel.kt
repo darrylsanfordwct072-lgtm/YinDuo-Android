@@ -108,7 +108,7 @@ fun AggScopeTabs(scope: String, platforms: List<String>, select: (String) -> Uni
         ScopeButton(scope.isEmpty(), Color.White, { select("") }) {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 StackIcon(if (scope.isEmpty()) Color.White else Color.White.copy(alpha = 0.6f))
-                Text("音多", fontSize = pt(14f), fontWeight = if (scope.isEmpty()) FontWeight.Bold else FontWeight.Medium,
+                Text("包子", fontSize = pt(14f), fontWeight = if (scope.isEmpty()) FontWeight.Bold else FontWeight.Medium,
                     color = if (scope.isEmpty()) Color.White else Color.White.copy(alpha = 0.6f))
             }
         }
