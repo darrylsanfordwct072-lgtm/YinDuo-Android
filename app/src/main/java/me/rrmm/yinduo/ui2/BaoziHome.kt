@@ -99,8 +99,8 @@ fun BaoziHome(
                 Icon(Icons.Filled.Settings, "设置", tint = Color.White,
                     modifier = Modifier.size(26.dp).clickable { onOpenTab(PanelTab.SETTINGS) })
             }
-            Spacer(Modifier.height(22.dp))
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp))
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().weight(1f, fill = false).aspectRatio(1f).clip(RoundedCornerShape(18.dp))
                 .background(Color.White.copy(0.08f)), contentAlignment = Alignment.Center) {
                 if (song?.cover != null) AsyncImage(song.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else androidx.compose.foundation.Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(180.dp).clip(CircleShape))
@@ -109,6 +109,15 @@ fun BaoziHome(
             Text(song?.name ?: "包子音乐", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song?.artistText ?: "点底部发现，选一首歌", color = Color.White.copy(0.6f), fontSize = 15.sp, maxLines = 1)
+            val status = when {
+                ui.fail != null -> ui.fail.first + "：" + ui.fail.second
+                ui.feedLoading -> "正在拉取推荐…"
+                song != null && ui.quality == null && !ui.playing -> "正在取「${song.name}」…"
+                song == null -> "队列是空的：点播放放推荐，或点发现选歌（需先登录音乐平台）"
+                else -> null
+            }
+            if (status != null) Text(status, color = if (ui.fail != null) Color(0xFFFF9F0A) else Color.White.copy(0.55f),
+                fontSize = 13.sp, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(14.dp))
             Column(Modifier.fillMaxWidth().height(84.dp).clickable { fullLyric = true }) {
                 for (d in -1..1) {

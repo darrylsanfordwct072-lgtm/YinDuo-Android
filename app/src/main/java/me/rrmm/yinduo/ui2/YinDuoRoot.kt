@@ -187,7 +187,7 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
         OpsTour.start()
     }
     // 操作介绍：首次等当前这首装上、胶囊摆好再讲；设置里要求重看则先收面板
-    LaunchedEffect(ui.current != null) { if (ui.current != null && !OpsTour.seen(ctx)) { delay(1500); if (!expanded && !sleep.active && me.rrmm.yinduo.service.YinDuoNotices.popup == null) { gripPoke++; startTour() } } }
+    LaunchedEffect(ui.current != null) { if (false && ui.current != null && !OpsTour.seen(ctx)) { delay(1500); if (!expanded && !sleep.active && me.rrmm.yinduo.service.YinDuoNotices.popup == null) { gripPoke++; startTour() } } }
     LaunchedEffect(OpsTour.replay) { if (OpsTour.replay > 0) { expanded = false; albumOpen = false; delay(700); gripPoke++; startTour() } }
 
     Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {
@@ -341,7 +341,7 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
                 if (SongMenuCenter.commentsOpen && expanded) { SongMenuCenter.commentsOpen = false; expanded = false }
                 else if (ui.current != null) { SongMenuCenter.queueOpen = false; SongMenuCenter.commentsOpen = true; expanded = true }
             }
-            MusicDockBar(
+            if (expanded || albumOpen) MusicDockBar(
                 lay, ui, height, ui.liked,
                 onToggle = vm.player::toggle,
                 onPage = { if (it > 0) vm.player.next() else vm.player.previous(strict = true) },
@@ -364,10 +364,10 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
                 Box(Modifier.fillMaxSize().alpha(if (covered) 0f else 1f)) {
                 MusicPanelAggregate(
                     tab = PanelTab.entries[tab], onTab = { tab = it.ordinal },
-                    today = { AggTodayPage(today, shelves, explore, ui, { list, i, name -> vm.player.playQueue(list, i, name) }, { vm.player.playFeed(it) }, off = agg.order.filter { it !in agg.platforms }) { tab = PanelTab.MINE.ordinal } },
-                    mine = { AggMinePage(vm, agg, ui.current?.key, exporter) { list, i, name -> vm.player.playQueue(list, i, name) } },
-                    search = { AggSearchPage(agg, ui.current?.key, { list, i, name -> vm.player.playQueue(list, i, name) }) { tab = PanelTab.MINE.ordinal } },
-                    artist = { AggArtistPage(agg, ui.current?.key, { list, i, name -> vm.player.playQueue(list, i, name) }) { tab = PanelTab.MINE.ordinal } },
+                    today = { AggTodayPage(today, shelves, explore, ui, { list, i, name -> vm.player.playQueue(list, i, name); expanded = false }, { vm.player.playFeed(it); expanded = false }, off = agg.order.filter { it !in agg.platforms }) { tab = PanelTab.MINE.ordinal } },
+                    mine = { AggMinePage(vm, agg, ui.current?.key, exporter) { list, i, name -> vm.player.playQueue(list, i, name); expanded = false } },
+                    search = { AggSearchPage(agg, ui.current?.key, { list, i, name -> vm.player.playQueue(list, i, name); expanded = false }) { tab = PanelTab.MINE.ordinal } },
+                    artist = { AggArtistPage(agg, ui.current?.key, { list, i, name -> vm.player.playQueue(list, i, name); expanded = false }) { tab = PanelTab.MINE.ordinal } },
                     settings = { AggSettingsPage(vm, controller) },
                 )
                 }
@@ -390,7 +390,7 @@ fun YinDuoRoot(vm: AppViewModel = viewModel()) {
             androidx.compose.animation.AnimatedVisibility(sleep.active, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(800)),
                 exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(600))) { SleepOverlay(sleep, minute, layout.lyrics) }
             if (awake && sleep.askShown) SleepAskToast(sleep)
-            if (OpsTour.stop != null) Box(Modifier.fillMaxSize().zIndex(10f)) { OpsTourOverlay(ctx) }
+            if (false && OpsTour.stop != null) Box(Modifier.fillMaxSize().zIndex(10f)) { OpsTourOverlay(ctx) }
             NoticePopup()
             LanLoginHost(vm, agg)
             if (expiredPs.isNotEmpty()) androidx.compose.material3.AlertDialog(
