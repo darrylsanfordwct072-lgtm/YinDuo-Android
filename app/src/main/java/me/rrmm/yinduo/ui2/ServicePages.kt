@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import me.rrmm.yinduo.BuildConfig
 import me.rrmm.yinduo.R
-import me.rrmm.yinduo.service.AboutContent
-import me.rrmm.yinduo.service.AboutSection
 import me.rrmm.yinduo.service.Notice
 import me.rrmm.yinduo.service.YinDuoAbout
 import me.rrmm.yinduo.service.YinDuoNotices
@@ -78,11 +76,9 @@ fun NoticePopup() {
         dismissButton = if (n.url != null) ({ androidx.compose.material3.TextButton(close) { Text("知道了") } }) else null)
 }
 
-/** 关于页（iOS SettingsAboutPage）。源码那行没放：公开仓库是 iOS 版的，不是这个 App 的。 */
+/** 关于页。不展示其他 App 分组和源码链接。 */
 @Composable
 fun AboutPage(onTour: () -> Unit) {
-    val ctx = LocalContext.current
-    LaunchedEffect(Unit) { AboutContent.refresh(ctx) }
     LaunchedEffect(Unit) { if (!YinDuoUpdate.checked) YinDuoUpdate.check() }
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(84.dp).clip(RoundedCornerShape(19.dp)))
@@ -95,35 +91,8 @@ fun AboutPage(onTour: () -> Unit) {
         GlassDivider(16f); Line("账号凭证", "只存在本机，不上传")
         GlassDivider(16f); Line("重看操作介绍", "", Icons.Outlined.TouchApp, CyanC, 20f, onTour)
     }
-    AboutContent.sections.forEach { AboutSectionCard(it, ctx) }
     Text("音多只调用各平台官方网页接口，播放的都是平台给的普通文件，不破解任何加密格式。歌曲版权归各平台及权利人所有。",
         fontSize = pt(12f), color = w(0.4f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp))
-}
-
-/** 官网 about.json 里的一组：标题、若干行、底下一句说明。 */
-@Composable
-private fun AboutSectionCard(s: AboutSection, ctx: Context) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        if (s.title.isNotEmpty()) Text(s.title, fontSize = pt(13f), fontWeight = FontWeight.SemiBold, color = w(0.5f), modifier = Modifier.padding(start = 6.dp))
-        Column(Modifier.fillMaxWidth().glassIn(card)) {
-            s.items.forEachIndexed { i, a ->
-                if (i > 0) GlassDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).tap { YinDuoAbout.openItem(ctx, a) }.padding(horizontal = 15.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    val icon = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))
-                    val local = when (a.icon) { "douduo.png" -> R.drawable.otherapp_douduo; "guoduo.png" -> R.drawable.otherapp_guoduo; "oneduo.png" -> R.drawable.otherapp_oneduo; else -> 0 }
-                    if (local != 0) Image(painterResource(local), null, icon)
-                    else coil.compose.AsyncImage(a.iconUrl, null, icon.background(w(0.12f)))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(a.title, fontSize = pt(15.5f), fontWeight = FontWeight.SemiBold, color = Color.White)
-                        if (a.subtitle.isNotEmpty()) Text(a.subtitle, fontSize = pt(12f), color = w(0.5f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    }
-                    Icon(Icons.Filled.ChevronRight, null, tint = w(0.3f), modifier = Modifier.size(16.dp))
-                }
-            }
-        }
-        if (s.footer.isNotEmpty()) Text(s.footer, fontSize = pt(12f), color = w(0.4f), modifier = Modifier.padding(horizontal = 6.dp))
-    }
 }
 
 @Composable
