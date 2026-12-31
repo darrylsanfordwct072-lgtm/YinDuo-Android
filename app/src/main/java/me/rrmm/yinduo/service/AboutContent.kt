@@ -7,8 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.json.JSONObject
 
-// 关于页各分组（「我们的其他 App」等）从官网拉：https://oneduo.app/about/about.json，和抖多 / 果多同一份。
-// 官网改了，下次打开关于页就是新的，不用发版。拉不到用上次存的，再没有用内置的。
+// 关于页不再展示其他 App 分组，也不远程拉取 about.json。
 
 data class AboutItem(
     val id: String, val kind: String, val title: String, val subtitle: String, val icon: String, val url: String,
@@ -51,27 +50,7 @@ object AboutContent {
     private var loaded = false
 
     /** 先显示上次存的，再去官网拉；5 分钟内拉过就不重复拉。 */
-    suspend fun refresh(c: Context) {
-        val sp = c.applicationContext.getSharedPreferences("yd_services", Context.MODE_PRIVATE)
-        if (!loaded) {
-            loaded = true
-            AboutRules.parse(sp.getString(CACHE, "").orEmpty(), APP).ifEmpty { null }?.let { sections = it }
-        }
-        val now = System.currentTimeMillis()
-        if (now - sp.getLong(FETCHED, 0) in 0..300_000L) return
-        val text = YinDuoRemote.get(BASE + "about.json") ?: return
-        val fresh = AboutRules.parse(text, APP)
-        Log.i("YinDuo", "关于页 ${fresh.map { it.id }}")
-        // 官网那份写坏了或删空了就不覆盖
-        if (fresh.isEmpty()) return
-        sections = fresh
-        sp.edit().putLong(FETCHED, now).putString(CACHE, text).apply()
-    }
+    suspend fun refresh(c: Context) {}
 }
 
-internal const val BUILTIN = """{"sections":[{"id":"family","title":"我们的其他 App","items":[
-{"id":"douduo","kind":"app","title":"抖多 DouDuo","subtitle":"第三方抖音客户端","icon":"douduo.png","url":"https://github.com/81199000/DouDuo"},
-{"id":"guoduo","kind":"app","title":"果多 GuoDuo","subtitle":"红果短剧客户端","icon":"guoduo.png","url":"https://github.com/81199000/GuoDuo"},
-{"id":"guoduo-tv","kind":"app","title":"果多 TV","subtitle":"安卓电视版","icon":"guoduo.png","url":"https://github.com/81199000/GuoDuo-TV"},
-{"id":"oneduo","kind":"app","title":"一键签 OneDuo","subtitle":"电脑一键签名装机","icon":"oneduo.png","url":"https://github.com/81199000/OneDuo"},
-{"id":"download","kind":"link","title":"全部下载","subtitle":"oneduo.app","icon":"oneduo.png","url":"https://oneduo.app"}]}]}"""
+internal const val BUILTIN = """{"sections":[]}"""
